@@ -14,6 +14,10 @@ export interface EspecialDetalle {
   precio: number | string;
   descripcion: string;
   imagen: string;
+  valoracion: number;
+  promedio_valoracion?: number;
+  total_votos?: number;
+  detalle_html: string | null;
 }
 
 export type RespuestaCategoriasEspeciales = ApiResponse<CategoriaEspecial[]>;

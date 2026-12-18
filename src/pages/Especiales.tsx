@@ -5,9 +5,15 @@ import {
   useEspeciales,
 } from "../hooks/useEspeciales";
 import banner2 from "../assets/banner2.jpg";
+import {
+  ProductoModal,
+  type ProductoModalData,
+} from "../components/ProductoModal";
 
 export const Especiales = () => {
   const [categoriaActiva, setCategoriaActiva] = useState<number | null>(null);
+  const [productoSeleccionado, setProductoSeleccionado] =
+    useState<ProductoModalData | null>(null);
 
   const { categorias } = useCategoriasEspeciales();
   const { especiales, cargando, error, refetch } =
@@ -84,35 +90,76 @@ export const Especiales = () => {
 
           {!cargando && !error && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
-              {especiales.map((item) => (
-                <article key={item.id} className="group flex flex-col">
-                  <div className="relative w-full h-64 overflow-hidden bg-white shadow-xs">
-                    <img
-                      src={resolverImagen(item.imagen)}
-                      alt={item.nombre}
-                      onError={(e) => {
-                        e.currentTarget.src = banner2;
-                      }}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                    />
+              {especiales.map((item) => {
+                const estrellas = Math.max(
+                  0,
+                  Math.min(5, Number(item.valoracion) || 0)
+                );
 
-                    <div className="absolute top-4 right-4 w-22 h-22 md:w-24 md:h-24 rounded-full bg-[#222222]/95 flex items-center justify-center gap-1 font-bold text-lg md:text-xl shadow-md">
-                      <span className="text-white">S/</span>
-                      <span className="text-[#e5b94c] text-2xl md:text-[1.65rem] leading-none">
-                        {obtenerValorPrecio(item.precio)}
+                return (
+                  <article
+                    key={item.id}
+                    onClick={() =>
+                      setProductoSeleccionado({
+                        id: item.id,
+                        nombre: item.nombre,
+                        descripcion: item.descripcion,
+                        precio: item.precio,
+                        imagen: resolverImagen(item.imagen),
+                        categoria: item.categoria ?? "Especial",
+                        valoracion: item.valoracion,
+                        promedio_valoracion: item.promedio_valoracion,
+                        total_votos: item.total_votos,
+                        detalle_html: item.detalle_html,
+                      })
+                    }
+                    className="group flex flex-col cursor-pointer"
+                  >
+                    <div className="relative w-full h-64 overflow-hidden bg-white shadow-xs">
+                      <img
+                        src={resolverImagen(item.imagen)}
+                        alt={item.nombre}
+                        onError={(e) => {
+                          e.currentTarget.src = banner2;
+                        }}
+                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      />
+
+                      <div className="absolute top-4 right-4 w-22 h-22 md:w-24 md:h-24 rounded-full bg-[#222222]/95 flex items-center justify-center gap-1 font-bold text-lg md:text-xl shadow-md">
+                        <span className="text-white">S/</span>
+                        <span className="text-[#e5b94c] text-2xl md:text-[1.65rem] leading-none">
+                          {obtenerValorPrecio(item.precio)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 className="mt-4 text-center text-base md:text-lg font-bold text-[#222222] group-hover:text-[#b98c37] transition-colors">
+                      {item.nombre}
+                    </h3>
+
+                    <div className="mt-1 flex items-center justify-center gap-1.5 text-xs font-sans">
+                      <span className="text-amber-400">
+                        {"★".repeat(estrellas)}
+                        <span className="text-stone-300">
+                          {"★".repeat(5 - estrellas)}
+                        </span>
+                      </span>
+                      <span className="text-stone-400">
+                        ({item.total_votos ?? 0})
                       </span>
                     </div>
-                  </div>
-
-                  <h3 className="mt-4 text-center text-base md:text-lg font-bold text-[#222222] group-hover:text-[#b98c37] transition-colors">
-                    {item.nombre}
-                  </h3>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>
       </section>
+
+      <ProductoModal
+        producto={productoSeleccionado}
+        onClose={() => setProductoSeleccionado(null)}
+      />
     </>
   );
 };

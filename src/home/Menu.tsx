@@ -3,6 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import banner3 from "../assets/banner3.jpg";
 import { fetchMenu } from "../services/menu.service";
 import type { MenuItem } from "../types/Menu";
+import {
+  ProductoModal,
+  type ProductoModalData,
+} from "../components/ProductoModal";
 
 const CATEGORIAS = [
   { label: "Todos", sub: "frescos y deliciosos" },
@@ -20,7 +24,10 @@ const MAPEADO_CATEGORIAS: Record<string, string> = {
 };
 
 export const Menu = () => {
-  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>("Todos");
+  const [categoriaSeleccionada, setCategoriaSeleccionada] =
+    useState<string>("Todos");
+  const [productoSeleccionado, setProductoSeleccionado] =
+    useState<ProductoModalData | null>(null);
 
   const {
     data: menuItems = [],
@@ -119,33 +126,68 @@ export const Menu = () => {
         ) : (
           <div className="bg-white p-8 md:p-14 shadow-2xl">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-12">
-              {itemsFiltrados.map(({ id, nombre, descripcion, precio, imagen_url }) => (
-                <div key={id} className="flex items-center gap-5 group">
-                  <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden shrink-0 border border-gray-100 shadow-sm">
-                    <img
-                      src={imagen_url}
-                      alt={nombre}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
+              {itemsFiltrados.map((item) => {
+                const estrellas = Math.max(
+                  0,
+                  Math.min(5, Number(item.valoracion) || 0)
+                );
 
-                  <div className="flex-1">
-                    <h3 className="text-lg md:text-xl font-bold text-[#222222] mb-1">
-                      {nombre}
-                    </h3>
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() =>
+                      setProductoSeleccionado({
+                        id: item.id,
+                        nombre: item.nombre,
+                        descripcion: item.descripcion,
+                        precio: item.precio,
+                        imagen: item.imagen_url,
+                        categoria: item.categoria,
+                        valoracion: item.valoracion,
+                        promedio_valoracion: item.promedio_valoracion,
+                        total_votos: item.total_votos,
+                        detalle_html: item.detalle_html,
+                      })
+                    }
+                    className="flex items-center gap-5 group cursor-pointer rounded-xl p-2 -m-2 transition-colors hover:bg-stone-50"
+                  >
+                    <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden shrink-0 border border-gray-100 shadow-sm">
+                      <img
+                        src={item.imagen_url}
+                        alt={item.nombre}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
 
-                    <p className="text-gray-400 font-sans text-xs line-clamp-2 mb-2 leading-relaxed font-light">
-                      {descripcion}
-                    </p>
+                    <div className="flex-1">
+                      <h3 className="text-lg md:text-xl font-bold text-[#222222] group-hover:text-[#5b9b42] transition-colors mb-1">
+                        {item.nombre}
+                      </h3>
 
-                    <div className="flex items-center justify-end border-b border-dashed border-gray-200 pb-1">
-                      <span className="text-[#5b9b42] font-bold text-base md:text-lg font-sans">
-                        $ {precio}
-                      </span>
+                      <p className="text-gray-400 font-sans text-xs line-clamp-2 mb-2 leading-relaxed font-light">
+                        {item.descripcion}
+                      </p>
+
+                      <div className="flex items-center justify-between border-b border-dashed border-gray-200 pb-1">
+                        <div className="flex items-center gap-1.5 font-sans">
+                          <span className="text-xs text-amber-400">
+                            {"★".repeat(estrellas)}
+                            <span className="text-stone-300">
+                              {"★".repeat(5 - estrellas)}
+                            </span>
+                          </span>
+                          <span className="text-[11px] text-gray-400">
+                            ({item.total_votos ?? 0})
+                          </span>
+                        </div>
+                        <span className="text-[#5b9b42] font-bold text-base md:text-lg font-sans">
+                          S/ {item.precio}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {itemsFiltrados.length === 0 && (
@@ -156,6 +198,11 @@ export const Menu = () => {
           </div>
         )}
       </div>
+
+      <ProductoModal
+        producto={productoSeleccionado}
+        onClose={() => setProductoSeleccionado(null)}
+      />
     </section>
   );
 };

@@ -6,6 +6,7 @@ export const CONFIG = {
 
   ENDPOINTS: {
     MENU: "/menu",
+    SP_MENU: "/spmenu",
     CHEFS: "/chefs",
     CATEGORIAS_ESPECIALES: "/categorias-especiales",
     ESPECIALES: "/especiales",

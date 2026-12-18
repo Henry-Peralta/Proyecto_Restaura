@@ -65,8 +65,11 @@ export const MainNav = ({ alwaysVisible = false }: MainNavProps) => {
               <Link to="/especiales" className="hover:text-[#5b9b42] transition-colors">
                 Especiales
               </Link>
-              <Link to="/contactenos" className="hover:text-[#5b9b42] transition-colors">
-                Contáctenos
+              <Link to="/mensajes" className="hover:text-[#5b9b42] transition-colors">
+                Mensajes
+              </Link>
+              <Link to="/Menu" className="hover:text-[#5b9b42] transition-colors">
+                Menu
               </Link>
 
               <div className="flex items-center space-x-4 pl-2">

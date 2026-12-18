@@ -36,8 +36,11 @@ export const MainHeader = () => {
               <Link to="/especiales" className="hover:text-[#b98c37] transition-colors">
                 Especiales
               </Link>
-              <Link to="/contactenos" className="hover:text-[#b98c37] transition-colors">
-                Contáctenos
+              <Link to="/mensajes" className="hover:text-[#b98c37] transition-colors">
+                Mensajes
+              </Link>
+              <Link to="/Menu" className="hover:text-[#b98c37] transition-colors">
+                Menu
               </Link>
 
               <div className="flex items-center space-x-4 pl-4">
